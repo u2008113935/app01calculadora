@@ -1,0 +1,144 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  MainPage.xaml
+  - Interfaz de una calculadora simple.
+  - Comentarios inline explican cada bloque y por qué se eligió.
+  - Asegúrate de que MainPage.xaml.cs tenga la misma x:Class (appcalculadora_v01.MainPage)
+    y que existan los handlers: OnNumberClicked, OnOperationClicked, OnControlClicked, OnEqualClicked.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="appcalculadora_v01.MainPage"
+             Title ="Calculadora Simple">
+
+    <!--
+      ResourceDictionary local: aquí definimos estilos reutilizables.
+      Porqué: mantener estilos en recursos evita repetir valores y facilita cambios
+      (por ejemplo cambiar color o tamaño en un solo lugar).
+    -->
+    <ContentPage.Resources>
+        <!-- Estilo base para botones circulares (reutilizado por operadores/igual) -->
+        <Style x:Key="CircleButton" TargetType="Button">
+            <!-- WidthRequest/HeightRequest: pedimos un tamaño fijo para que los botones sean cuadrados -->
+            <Setter Property="WidthRequest" Value="72"/>
+            <Setter Property="HeightRequest" Value="72"/>
+            <!-- CornerRadius igual a la mitad del lado para obtener un botón circular -->
+            <Setter Property="CornerRadius" Value="36"/>
+            <!-- FontSize razonable para que el texto del botón sea legible -->
+            <Setter Property="FontSize" Value="20"/>
+            <!-- Color de fondo y texto por defecto -->
+            <Setter Property="BackgroundColor" Value="#333333"/>
+            <Setter Property="TextColor" Value="White"/>
+            <!-- Padding pequeño, controlamos el tamaño con Width/Height -->
+            <Setter Property="Padding" Value="2"/>
+        </Style>
+
+        <!-- Estilo para botones de operador (hereda CircleButton y solo cambia el color) -->
+        <Style x:Key="OperatorBuuton" TargetType="Button" BasedOn="{StaticResource CircleButton}">
+            <!-- Verde para distinguir operadores -->
+            <Setter Property="BackgroundColor" Value="#008000"/>
+        </Style>
+
+        <!-- Estilo para el botón "=" (hereda y cambia color a naranja) -->
+        <Style x:Key="EqualButton" TargetType="Button" BasedOn="{StaticResource CircleButton}">
+            <Setter Property="BackgroundColor" Value="#FF8C00"/>
+            <Setter Property="TextColor" Value="White"/>
+        </Style>
+    </ContentPage.Resources>
+
+    <!--
+      ContentPage.Content: aquí va la UI visible.
+      Usamos una VerticalStackLayout para apilar: memoria (expresión), display y teclado.
+    -->
+    <ContentPage.Content>
+
+        <VerticalStackLayout Padding="16" Spacing="6">
+            <!--
+              MemoryLabel: línea superior para mostrar la expresión en memoria
+              (ej: "722+705+712+"). Uso: ayuda al usuario a ver qué números/operadores
+              ya están en la secuencia.
+              Porqué: mejora usabilidad y coincide con apps calculadora reales.
+            -->
+            <Label x:Name="MemoryLabel"
+                   Text=""
+                   FontSize="18"
+                   TextColor="Blue"
+                   HorizontalOptions="Fill"
+                   HorizontalTextAlignment="Start"/>
+
+            <!--
+              DisplayLabel: label principal que muestra el número o resultado.
+              - Alineado a la derecha (estándar en calculadoras).
+              - HeightRequest para darle suficiente espacio vertical.
+              - TextColor en blanco sobre fondo oscuro (mejor contraste).
+            -->
+            <Label x:Name="DisplayLabel"
+                   Text="0"
+                   FontSize="48"
+                   HorizontalOptions="Fill"
+                   HorizontalTextAlignment="End"
+                   VerticalTextAlignment="Center"
+                   TextColor="Aquamarine"
+                   HeightRequest="90"/>
+
+            <!--
+              Teclado: grid con 5 filas x 4 columnas.
+              - Row/ColumnDefinitions con '*' y 'Auto' se adaptan al espacio.
+              - Grid permite posicionar botones en una cuadrícula uniforme.
+            -->
+            <Grid RowSpacing="12" ColumnSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Primera Fila: controles y división -->
+                <!--
+                  CommandParameter: usamos este valor en el code-behind para identificar la tecla.
+                  Porqué: evita parsear el Text y es más explícito (p. ej. "DEL" vs "⌫").
+                -->
+                <Button Grid.Row="0" Grid.Column="0" Text="AC" Style="{StaticResource CircleButton}" Clicked="OnControlClicked" CommandParameter="AC"/>
+                <Button Grid.Row="0" Grid.Column="1" Text="%" Style="{StaticResource CircleButton}" Clicked="OnControlClicked" CommandParameter="%"/>
+                <Button Grid.Row="0" Grid.Column="2" Text="⌫" Style="{StaticResource CircleButton}" Clicked="OnControlClicked" CommandParameter="DEL"/>
+                <Button Grid.Row="0" Grid.Column="3" Text="/" Style="{StaticResource OperatorBuuton}" Clicked="OnOperationClicked" CommandParameter="/"/>
+
+                <!-- Segunda fila: 7 8 9 * -->
+                <Button Grid.Row="1" Grid.Column="0" Text="7" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="7"/>
+                <Button Grid.Row="1" Grid.Column="1" Text="8" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="8"/>
+                <Button Grid.Row="1" Grid.Column="2" Text="9" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="9"/>
+                <Button Grid.Row="1" Grid.Column="3" Text="*" Style="{StaticResource OperatorBuuton}" Clicked="OnOperationClicked" CommandParameter="*"/>
+
+                <!-- Tercera fila: 4 5 6 - -->
+                <Button Grid.Row="2" Grid.Column="0" Text="4" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="4"/>
+                <Button Grid.Row="2" Grid.Column="1" Text="5" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="5"/>
+                <Button Grid.Row="2" Grid.Column="2" Text="6" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="6"/>
+                <Button Grid.Row="2" Grid.Column="3" Text="-" Style="{StaticResource OperatorBuuton}" Clicked="OnOperationClicked" CommandParameter="-"/>
+
+                <!-- Cuarta fila: 1 2 3 + -->
+                <Button Grid.Row="3" Grid.Column="0" Text="1" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="1"/>
+                <Button Grid.Row="3" Grid.Column="1" Text="2" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="2"/>
+                <Button Grid.Row="3" Grid.Column="2" Text="3" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="3"/>
+                <Button Grid.Row="3" Grid.Column="3" Text="+" Style="{StaticResource OperatorBuuton}" Clicked="OnOperationClicked" CommandParameter="+"/>
+
+                <!-- Quinta fila: 00 0 . = -->
+                <Button Grid.Row="4" Grid.Column="0" Text="00" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="00"/>
+                <Button Grid.Row="4" Grid.Column="1" Text="0" Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="0"/>
+                <Button Grid.Row="4" Grid.Column="2" Text="." Style="{StaticResource CircleButton}" Clicked="OnNumberClicked" CommandParameter="."/>
+                <!-- El CommandParameter para "=" no es necesario, pero se mantiene coherencia -->
+                <Button Grid.Row="4" Grid.Column="3" Text="=" Style="{StaticResource EqualButton}" Clicked="OnEqualClicked"/>
+            </Grid>
+        </VerticalStackLayout>
+
+    </ContentPage.Content>
+
+</ContentPage>
